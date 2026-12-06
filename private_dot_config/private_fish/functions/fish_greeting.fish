@@ -54,10 +54,11 @@ function fish_greeting --description "Display a compact system summary at login"
     # 2. Uptime (from /proc/uptime)
     set -l uptime_str "unknown"
     if test -r /proc/uptime
-        set -l up_secs (awk '{print int($1)}' /proc/uptime)
-        set -l days (math --scale=0 "$up_secs / 86400")
-        set -l hours (math --scale=0 "($up_secs % 86400) / 3600")
-        set -l mins (math --scale=0 "($up_secs % 3600) / 60")
+        set -l up_vals (awk '{u=int($1); printf "%d %d %d", int(u/86400), int((u%86400)/3600), int((u%3600)/60)}' /proc/uptime)
+        set -l up_parts (string split " " -- "$up_vals")
+        set -l days $up_parts[1]
+        set -l hours $up_parts[2]
+        set -l mins $up_parts[3]
         if test $days -gt 0
             set uptime_str (printf "%dd %dh" $days $hours)
         else if test $hours -gt 0
@@ -147,7 +148,7 @@ function fish_greeting --description "Display a compact system summary at login"
         if set -q DOCKER_HOST
             set sock (string replace -r '^unix://' '' -- "$DOCKER_HOST")
         end
-        if test -S "$sock"
+        if test -S "$sock" -a -r "$sock" -a -w "$sock"
             set -l d_counts (docker ps -a --format '{{.State}} {{.Status}}' 2>/dev/null | awk '
                 BEGIN {r=0; u=0; s=0}
                 /^running/ {r++}
@@ -155,7 +156,7 @@ function fish_greeting --description "Display a compact system summary at login"
                 /^(exited|dead)/ {s++}
                 END {printf "%d %d %d", r, u, s}
             ')
-            if test -n "$d_counts"
+            if test $pipestatus[1] -eq 0; and test -n "$d_counts"
                 set -l dc (string split " " -- "$d_counts")
                 set -l d_msg "$c_ok$dc[1] up$c_reset"
                 if test $dc[2] -gt 0
