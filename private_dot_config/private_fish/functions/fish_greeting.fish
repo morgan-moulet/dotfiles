@@ -149,7 +149,14 @@ function fish_greeting --description "Display a compact system summary at login"
             set sock (string replace -r '^unix://' '' -- "$DOCKER_HOST")
         end
         if test -S "$sock" -a -r "$sock" -a -w "$sock"
-            set -l d_counts (docker ps -a --format '{{.State}} {{.Status}}' 2>/dev/null | awk '
+            set -l docker_args ps -a --format '{{.State}} {{.Status}}'
+            set -l d_counts (begin
+                if type -q timeout
+                    command timeout 2 docker $docker_args 2>/dev/null
+                else
+                    command docker $docker_args 2>/dev/null
+                end
+            end | awk '
                 BEGIN {r=0; u=0; s=0}
                 /^running/ {r++}
                 /\(unhealthy\)/ {u++}
