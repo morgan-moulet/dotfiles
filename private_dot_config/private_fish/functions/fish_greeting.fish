@@ -44,7 +44,7 @@ function fish_greeting --description "Display a compact system summary at login"
     set -l host (hostname -s 2>/dev/null; or hostname)
     set -l os_name "Linux"
     if test -r /etc/os-release
-        set -l pretty (string match -r '^PRETTY_NAME="?([^"]+)"?' < /etc/os-release | tail -n 1)
+        set -l pretty (string match -r -g '^PRETTY_NAME="?([^"]+)"?' < /etc/os-release)
         if test -n "$pretty"
             set os_name (string replace -r ' GNU/Linux' '' -- "$pretty")
         end
@@ -92,7 +92,7 @@ function fish_greeting --description "Display a compact system summary at login"
     end
 
     set -l temp_str ""
-    for tz in /sys/class/thermal/thermal_zone*
+    for tz in (command find /sys/class/thermal/ -maxdepth 1 -name 'thermal_zone*' 2>/dev/null)
         if test -r "$tz/type" -a -r "$tz/temp"
             set -l tz_type (command cat "$tz/type" 2>/dev/null)
             if string match -qr 'x86_pkg_temp|k10temp|coretemp' -- "$tz_type"
@@ -150,29 +150,31 @@ function fish_greeting --description "Display a compact system summary at login"
         end
         if test -S "$sock" -a -r "$sock" -a -w "$sock"
             set -l docker_args ps -a --format '{{.State}} {{.Status}}'
-            set -l d_counts (begin
-                if type -q timeout
-                    command timeout 2 docker $docker_args 2>/dev/null
-                else
-                    command docker $docker_args 2>/dev/null
+            set -l d_out
+            if type -q timeout
+                set d_out (command timeout 2 docker $docker_args 2>/dev/null)
+            else
+                set d_out (command docker $docker_args 2>/dev/null)
+            end
+            if test $status -eq 0
+                set -l d_counts (printf '%s\n' $d_out | awk '
+                    BEGIN {r=0; u=0; s=0}
+                    /^running/ {r++}
+                    /\(unhealthy\)/ {u++}
+                    /^(exited|dead)/ {s++}
+                    END {printf "%d %d %d", r, u, s}
+                ')
+                if test -n "$d_counts"
+                    set -l dc (string split " " -- "$d_counts")
+                    set -l d_msg "$c_ok$dc[1] up$c_reset"
+                    if test $dc[2] -gt 0
+                        set d_msg "$d_msg, $c_crit$dc[2] unhealthy$c_reset"
+                    end
+                    if test $dc[3] -gt 0
+                        set d_msg "$d_msg, $c_muted$dc[3] stopped$c_reset"
+                    end
+                    set -a stack_items "Docker $d_msg"
                 end
-            end | awk '
-                BEGIN {r=0; u=0; s=0}
-                /^running/ {r++}
-                /\(unhealthy\)/ {u++}
-                /^(exited|dead)/ {s++}
-                END {printf "%d %d %d", r, u, s}
-            ')
-            if test $pipestatus[1] -eq 0; and test -n "$d_counts"
-                set -l dc (string split " " -- "$d_counts")
-                set -l d_msg "$c_ok$dc[1] up$c_reset"
-                if test $dc[2] -gt 0
-                    set d_msg "$d_msg, $c_crit$dc[2] unhealthy$c_reset"
-                end
-                if test $dc[3] -gt 0
-                    set d_msg "$d_msg, $c_muted$dc[3] stopped$c_reset"
-                end
-                set -a stack_items "Docker $d_msg"
             end
         end
     end
