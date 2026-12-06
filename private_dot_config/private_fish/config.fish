@@ -17,8 +17,7 @@ set -gx VOLTA_HOME "$HOME/.volta"
 # Prepend user local binaries to PATH
 fish_add_path -m "$HOME/.local/bin" "$HOME/bin" "$VOLTA_HOME/bin"
 
-# Disable default greeting
-set -g fish_greeting ""
+# Custom login greeting is defined in functions/fish_greeting.fish
 
 # Fix for mobile SSH / older terminals (e.g. JuiceSSH): disable kitty keyboard protocol probes
 set -g fish_features no-keyboard-protocols
