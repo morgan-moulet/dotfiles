@@ -2,7 +2,6 @@
 
 > 🔀 **PR Lifecycle**: Never push directly to `origin/main`. Every modification MUST go through a feature branch pushed to `origin` (`git@github.com:morgan-moulet/dotfiles.git`) and a Pull Request against `main`.
 > 🔒 **Secrets Hygiene**: Never commit private SSH keys, API tokens, or `.chezmoistate.boltdb`.
-> 💬 **Transparent Reasoning**: Output 1–2 line progress updates before and after tool calls (`transparent-step-reasoning`).
 
 ---
 
@@ -16,12 +15,9 @@ Manages host user configuration files (`dot_gitconfig`, `dot_tmux.conf`, `dot_vi
 
 Managed declaratively from [`https://github.com/morgan-moulet/ai-skills`](https://github.com/morgan-moulet/ai-skills) via `npx skills` (external files ignored in Git via `.gitignore`):
 - `agent-git-workflow`
-- `conventional-commits`
-- `missing-tool-management`
 - `pr-code-review`
-- `transparent-step-reasoning`
 
-### Authorized Commit Scopes (`conventional-commits`)
+### Authorized Commit Scopes
 
 | Scope | Target |
 | :--- | :--- |
