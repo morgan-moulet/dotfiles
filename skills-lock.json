@@ -8,34 +8,10 @@
       "sourceType": "git",
       "sourceUrl": "git@github.com:morgan-moulet/ai-skills.git"
     },
-    "conventional-commits": {
-      "commit": "c84d6b87c361326774922d5a6067630f2fc1ed3a",
-      "computedHash": "36b6220d42cccbc35b0e72297d4e3a889b978b3350994740576eb0336ef117a4",
-      "skillPath": "skills/conventional-commits/SKILL.md",
-      "source": "git@github.com:morgan-moulet/ai-skills.git",
-      "sourceType": "git",
-      "sourceUrl": "git@github.com:morgan-moulet/ai-skills.git"
-    },
-    "missing-tool-management": {
-      "commit": "c84d6b87c361326774922d5a6067630f2fc1ed3a",
-      "computedHash": "b6025a332340d44de1402010829627a997d10637e3b952bf6f26aea23c20dcc6",
-      "skillPath": "skills/missing-tool-management/SKILL.md",
-      "source": "git@github.com:morgan-moulet/ai-skills.git",
-      "sourceType": "git",
-      "sourceUrl": "git@github.com:morgan-moulet/ai-skills.git"
-    },
     "pr-code-review": {
       "commit": "c84d6b87c361326774922d5a6067630f2fc1ed3a",
       "computedHash": "3292e8f5a2d2e9ee53efcf58651453c41d76141303455054d47228a592b62afd",
       "skillPath": "skills/pr-code-review/SKILL.md",
-      "source": "git@github.com:morgan-moulet/ai-skills.git",
-      "sourceType": "git",
-      "sourceUrl": "git@github.com:morgan-moulet/ai-skills.git"
-    },
-    "transparent-step-reasoning": {
-      "commit": "c84d6b87c361326774922d5a6067630f2fc1ed3a",
-      "computedHash": "caec7e408eaf0cacb7246df1373affbeed35444a612fdee8c3139e60a3623683",
-      "skillPath": "skills/transparent-step-reasoning/SKILL.md",
       "source": "git@github.com:morgan-moulet/ai-skills.git",
       "sourceType": "git",
       "sourceUrl": "git@github.com:morgan-moulet/ai-skills.git"
