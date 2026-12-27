@@ -13,8 +13,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  wake-runner:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Connect to Tailnet (ephemeral tag:ci)
+        uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Start On-Demand Runner on uruk (jenko fallback)
+        shell: bash
+        env:
+          REPO_NAME: dotfiles
+          SSH_KEY: ${{ secrets.JENKO_RUNNER_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SSH_KEY" ]]; then
+            echo "Missing JENKO_RUNNER_SSH_KEY secret" >&2
+            exit 1
+          fi
+          key_file="$(mktemp "${RUNNER_TEMP:-/tmp}/wake-key.XXXXXX")"
+          trap 'rm -f "$key_file"' EXIT
+          chmod 600 "$key_file"
+          printf '%s\n' "$SSH_KEY" > "$key_file"
+          ssh -i "$key_file" \
+              -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=accept-new \
+              -o ConnectTimeout=15 \
+              morgan@100.116.115.91 \
+              "/home/morgan/dev/docker/scripts/uruk-runner.sh start '${REPO_NAME}' --idle-timeout 10"
+
+  validate:
+    needs: wake-runner
+    runs-on: [self-hosted, linux, x64, uruk]
     timeout-minutes: 15
     steps:
       - name: Checkout Repository
